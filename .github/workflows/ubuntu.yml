@@ -1,0 +1,23 @@
+name: WebP Pixbuf CI [Ubuntu]
+
+on:
+  push:
+    branches:
+      - mainline
+  pull_request:
+    branches:
+      - mainline
+
+jobs:
+  Build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt update
+      - run: sudo apt install ninja-build meson libwebp-dev libgdk-pixbuf2.0-dev valgrind
+      - run: mkdir build
+      - run: meson build
+      - run: ninja -C build
+      - run: ninja -C build scan-build
+      - run: meson test -C build --print-errorlogs
+      - run: meson test -C build --wrapper 'valgrind --leak-check=full --error-exitcode=1'
